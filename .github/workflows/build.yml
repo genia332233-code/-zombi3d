@@ -47,5 +47,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ZombieRush3D-APK
-          path: build/ZombieRush3D.apk
+          path: path: /home/runner/.local/share/godot/builds/Android/ZombieRush3D.apk
           if-no-files-found: error
