@@ -83,7 +83,7 @@ func _input(event: InputEvent) -> void:
 			touch_active = true
 		else:
 			if touch_active and not game_over:
-				var swipe := event.position - touch_start
+				var swipe: Vector2 = event.position - touch_start
 				if absf(swipe.x) > 50.0 and absf(swipe.x) > absf(swipe.y):
 					lane = clampi(lane + (1 if swipe.x < 0 else -1), 0, 2)
 			touch_active = false
