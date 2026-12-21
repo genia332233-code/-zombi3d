@@ -10,6 +10,8 @@ var spawn_timer := 0.0
 var speed := 11.0
 var ui: Label
 var help: Label
+var touch_start := Vector2.ZERO
+var touch_active := false
 
 func _ready() -> void:
 	_make_world()
@@ -72,14 +74,23 @@ func _box(size: Vector3, color: Color) -> MeshInstance3D:
 	return node
 
 func _input(event: InputEvent) -> void:
-	if game_over:
-		if event is InputEventScreenTouch and event.pressed:
-			get_tree().reload_current_scene()
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			if game_over:
+				get_tree().reload_current_scene()
+				return
+			touch_start = event.position
+			touch_active = true
+		else:
+			if touch_active and not game_over:
+				var swipe := event.position - touch_start
+				if absf(swipe.x) > 50.0 and absf(swipe.x) > absf(swipe.y):
+					lane = clampi(lane + (1 if swipe.x < 0 else -1), 0, 2)
+			touch_active = false
 		return
-	if event is InputEventScreenSwipe:
-		if abs(event.velocity.x) > abs(event.velocity.y):
-			lane = clampi(lane + (1 if event.velocity.x < 0 else -1), 0, 2)
-	elif event is InputEventKey and event.pressed:
+	if game_over:
+		return
+	if event is InputEventKey and event.pressed:
 		if event.keycode == KEY_LEFT or event.keycode == KEY_A:
 			lane = maxi(0, lane - 1)
 		elif event.keycode == KEY_RIGHT or event.keycode == KEY_D:
